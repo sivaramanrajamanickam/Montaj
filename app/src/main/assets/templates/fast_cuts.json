@@ -1,0 +1,15 @@
+{
+  "id": "fast_cuts",
+  "name": "Fast Cuts",
+  "description": "Quick hard cuts with a light punch-in zoom. High energy.",
+  "photoDurationMs": 1200,
+  "videoClipMaxMs": 2500,
+  "transition": "CUT",
+  "transitionMs": 0,
+  "kenBurns": true,
+  "zoomEnd": 1.06,
+  "letterbox": false,
+  "accentColor": "#FF5A5F",
+  "titleStyle": { "font": "CONDENSED", "colorHex": "#FFFFFF", "sizePx": 110, "bold": true, "outline": true, "shadow": false, "background": false, "position": "MIDDLE" },
+  "captionStyle": { "font": "CONDENSED", "colorHex": "#FFEB3B", "sizePx": 60, "bold": true, "outline": true, "shadow": false, "background": false, "position": "BOTTOM" }
+}

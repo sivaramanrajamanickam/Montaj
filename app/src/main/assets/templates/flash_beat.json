@@ -1,0 +1,15 @@
+{
+  "id": "flash_beat",
+  "name": "Flash Beat",
+  "description": "Snappy cuts with white flash transitions, like a music video.",
+  "photoDurationMs": 900,
+  "videoClipMaxMs": 2000,
+  "transition": "FLASH",
+  "transitionMs": 250,
+  "kenBurns": false,
+  "zoomEnd": 1.0,
+  "letterbox": false,
+  "accentColor": "#7C4DFF",
+  "titleStyle": { "font": "MONO", "colorHex": "#FFFFFF", "sizePx": 100, "bold": true, "outline": false, "shadow": true, "background": true, "position": "MIDDLE" },
+  "captionStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 52, "bold": true, "outline": false, "shadow": false, "background": true, "position": "BOTTOM" }
+}

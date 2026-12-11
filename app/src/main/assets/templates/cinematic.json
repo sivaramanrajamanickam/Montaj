@@ -1,0 +1,15 @@
+{
+  "id": "cinematic",
+  "name": "Cinematic",
+  "description": "Slow, smooth zooms with fades to black. Great for travel and big moments.",
+  "photoDurationMs": 3500,
+  "videoClipMaxMs": 6000,
+  "transition": "FADE_BLACK",
+  "transitionMs": 600,
+  "kenBurns": true,
+  "zoomEnd": 1.12,
+  "letterbox": true,
+  "accentColor": "#FFC24B",
+  "titleStyle": { "font": "SERIF", "colorHex": "#FFFFFF", "sizePx": 96, "bold": false, "outline": false, "shadow": true, "background": false, "position": "MIDDLE" },
+  "captionStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 54, "bold": true, "outline": true, "shadow": true, "background": false, "position": "BOTTOM" }
+}

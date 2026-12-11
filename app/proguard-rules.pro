@@ -1,0 +1,7 @@
+-keep class com.sun.jna.** { *; }
+-keep class org.vosk.** { *; }
+-keep class com.anthropic.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.fasterxml.jackson.**
+-dontwarn org.slf4j.**
+-dontwarn javax.annotation.**

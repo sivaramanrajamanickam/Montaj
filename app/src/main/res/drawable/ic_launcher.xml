@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple vector launcher icon: a play triangle over overlapping frames. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0E0E12" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#FF7A45" android:pathData="M22,30h48a6,6 0,0 1,6 6v32a6,6 0,0 1,-6 6h-48a6,6 0,0 1,-6 -6v-32a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#FFC24B" android:pathData="M38,40h48a6,6 0,0 1,6 6v32a6,6 0,0 1,-6 6h-48a6,6 0,0 1,-6 -6v-32a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#0E0E12" android:pathData="M54,50l18,12l-18,12z" />
+</vector>

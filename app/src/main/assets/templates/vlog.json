@@ -1,0 +1,15 @@
+{
+  "id": "vlog",
+  "name": "Vlog",
+  "description": "Keeps longer video clips with original sound. Captions in a clean box.",
+  "photoDurationMs": 2500,
+  "videoClipMaxMs": 0,
+  "transition": "CUT",
+  "transitionMs": 0,
+  "kenBurns": true,
+  "zoomEnd": 1.15,
+  "letterbox": false,
+  "accentColor": "#4FC3F7",
+  "titleStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 96, "bold": true, "outline": false, "shadow": false, "background": true, "position": "TOP" },
+  "captionStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 50, "bold": false, "outline": false, "shadow": false, "background": true, "position": "BOTTOM" }
+}

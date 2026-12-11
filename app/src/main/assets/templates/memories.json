@@ -1,0 +1,15 @@
+{
+  "id": "memories",
+  "name": "Memories",
+  "description": "Gentle pace and soft fades for family and friends.",
+  "photoDurationMs": 4000,
+  "videoClipMaxMs": 8000,
+  "transition": "FADE_BLACK",
+  "transitionMs": 900,
+  "kenBurns": true,
+  "zoomEnd": 1.08,
+  "letterbox": false,
+  "accentColor": "#F48FB1",
+  "titleStyle": { "font": "CURSIVE", "colorHex": "#FFF3E0", "sizePx": 104, "bold": false, "outline": false, "shadow": true, "background": false, "position": "MIDDLE" },
+  "captionStyle": { "font": "SERIF", "colorHex": "#FFFFFF", "sizePx": 52, "bold": false, "outline": false, "shadow": true, "background": false, "position": "BOTTOM" }
+}
