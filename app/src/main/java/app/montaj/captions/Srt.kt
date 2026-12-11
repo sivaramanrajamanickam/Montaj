@@ -16,6 +16,35 @@ object Srt {
         }
     }
 
+    data class Cue(val startMs: Long, val endMs: Long, val text: String)
+
+    private val timing = Regex("""(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{1,3})""")
+
+    /** Reads .srt or .vtt subtitle text. Formatting tags like <i> are removed. */
+    fun parse(content: String): List<Cue> {
+        val cues = mutableListOf<Cue>()
+        val lines = content.replace("\r", "").replace("\uFEFF", "").lines()
+        var i = 0
+        while (i < lines.size) {
+            val m = timing.find(lines[i])
+            if (m == null) { i++; continue }
+            val g = m.groupValues
+            fun ms(h: String, mi: String, s: String, f: String) =
+                (h.toLongOrNull() ?: 0L) * 3_600_000 + mi.toLong() * 60_000 + s.toLong() * 1000 + f.padEnd(3, '0').toLong()
+            val start = ms(g[1], g[2], g[3], g[4])
+            val end = ms(g[5], g[6], g[7], g[8])
+            i++
+            val text = StringBuilder()
+            while (i < lines.size && lines[i].isNotBlank()) {
+                if (text.isNotEmpty()) text.append('\n')
+                text.append(lines[i].replace(Regex("<[^>]+>"), "").replace(Regex("\\{[^}]*}"), ""))
+                i++
+            }
+            if (end > start && text.isNotBlank()) cues += Cue(start, end, text.toString().trim())
+        }
+        return cues
+    }
+
     private fun time(ms: Long): String {
         val h = ms / 3_600_000
         val m = ms / 60_000 % 60

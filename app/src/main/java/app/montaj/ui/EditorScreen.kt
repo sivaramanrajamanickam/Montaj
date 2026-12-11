@@ -159,8 +159,13 @@ fun EditorScreen(vm: MontajViewModel) {
                 )
             }
 
-            // ---- Clip strip with transitions between clips ----
-            ClipStrip(vm, positionMs, onClipClick = { pause(); clipDialog = it })
+            // ---- Timeline: the whole video with transitions, text and music ----
+            TimelineView(
+                vm, positionMs, playing,
+                onSeek = { player.seekTo(it) },
+                onClipClick = { pause(); clipDialog = it },
+                onCaptionClick = { pause(); editing = it to false },
+            )
 
             // ---- Tabs ----
             PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Ink) {
@@ -222,43 +227,6 @@ private fun CaptionOverlay(captions: List<Caption>, positionMs: Long, modifier: 
     }
 }
 
-@UnstableApi
-@Composable
-private fun ClipStrip(vm: MontajViewModel, positionMs: Long, onClipClick: (Int) -> Unit) {
-    val segs = vm.segments
-    val current = Timeline.segmentAt(segs, positionMs)
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        itemsIndexed(vm.clips, key = { _, c -> c.id }) { i, clip ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (i > 0) TransitionBadge(segs.getOrNull(i)?.transitionIn, isDefault = clip.transitionIn == null) { t -> vm.pushUndo("Transition"); vm.setClipTransition(i, t) }
-                Box(
-                    Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
-                        .border(2.dp, if (i == current) Gold else Color.Transparent, RoundedCornerShape(12.dp))
-                        .clickable { onClipClick(i) }
-                ) {
-                    Thumbnail(clip.uri, Modifier.fillMaxSize())
-                    Text(
-                        formatSeconds(segs.getOrNull(i)?.durationMs ?: 0),
-                        Modifier.align(Alignment.BottomEnd).background(Color(0xAA000000), RoundedCornerShape(topStart = 6.dp)).padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
-        item {
-            AssistChip(
-                onClick = vm::autoTransitions,
-                label = { Text("Auto transitions") },
-                leadingIcon = { Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp)) },
-                modifier = Modifier.padding(start = 10.dp),
-            )
-        }
-    }
-}
-
 private fun Transition?.icon() = when (this) {
     Transition.FADE_BLACK -> Icons.Default.Gradient
     Transition.FLASH -> Icons.Default.FlashOn
@@ -271,7 +239,7 @@ private fun Transition?.icon() = when (this) {
 }
 
 @Composable
-private fun TransitionBadge(current: Transition?, isDefault: Boolean, onPick: (Transition?) -> Unit) {
+internal fun TransitionBadge(current: Transition?, isDefault: Boolean, onPick: (Transition?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(Modifier.padding(horizontal = 4.dp)) {
         Box(
@@ -363,6 +331,9 @@ private fun StyleTab(vm: MontajViewModel) {
 @UnstableApi
 @Composable
 private fun TextTab(vm: MontajViewModel, onAddHere: () -> Unit, onEdit: (Caption) -> Unit) {
+    val importSubs = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        uri?.let(vm::importSubtitles)
+    }
     var titleText by remember(vm.title) { mutableStateOf(vm.title) }
     OutlinedTextField(
         titleText,
@@ -378,7 +349,10 @@ private fun TextTab(vm: MontajViewModel, onAddHere: () -> Unit, onEdit: (Caption
         Button(onClick = onAddHere) { Icon(Icons.Default.TextFields, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Add text here") }
         FilledTonalButton(onClick = vm::autoCaptions) { Icon(Icons.Default.ClosedCaption, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Auto subtitles") }
     }
-    Text("Tip: pause the video where you want text, then tap Add text here.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+    OutlinedButton(onClick = { importSubs.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) {
+        Icon(Icons.Default.Subtitles, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Import subtitle file (.srt / .vtt)")
+    }
+    Text("Tip: pause the video where you want text, then tap Add text here. Tap any text on the timeline to edit it.", color = Muted, style = MaterialTheme.typography.bodyMedium)
     if (vm.captions.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${vm.captions.size} texts and subtitles", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

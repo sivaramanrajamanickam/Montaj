@@ -10,8 +10,9 @@ An Android app that turns the photos and videos on your phone into a 16:9 landsc
 - **Transitions:** cut, fade, flash, zoom punch, whip pan, slide up, shake and spin. Pick one per cut by tapping the icon between clips, set them all at once, or tap **Auto transitions**.
 - **Clip timing:** tap a clip to change how long it stays on screen, move it or remove it. You can also shuffle the clips.
 - **Music:** upload your own audio file, or search free Creative Commons music (via [Openverse](https://openverse.org)). Set the volume and the song's start point, and choose whether to keep the videos' own sound. The app shows the credit line when a track needs one.
+- **Timeline:** the whole video laid out like a pro editor, with a filmstrip of every clip, the transition on every cut, a text track and a music track. Drag to scrub, zoom buttons, tap anything to edit it.
 - **Text and captions:** pause anywhere and tap **Add text here**. Choose the font, colour, size, outline, shadow, background box and position, with a live preview. You can also add an opening title.
-- **Auto subtitles:** speech in your videos becomes subtitles on the phone itself, using the open-source [Vosk](https://alphacephei.com/vosk/) recognizer. A one-time 40 MB model download is needed. Subtitles can be edited line by line and saved as a `.srt` file.
+- **Auto subtitles:** speech in your videos becomes subtitles on the phone itself, using the open-source [Vosk](https://alphacephei.com/vosk/) recognizer. A one-time 40 MB model download is needed. Subtitles can be edited line by line, saved as a `.srt` file, or imported from your own `.srt`/`.vtt` file.
 - **Export:** a 1080p H.264 MP4 is saved to `Movies/Montaj`, ready to share.
 - **Undo** for every big change.
 

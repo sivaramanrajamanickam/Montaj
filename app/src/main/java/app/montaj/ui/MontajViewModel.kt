@@ -370,6 +370,27 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
         busy = null
     }
 
+    /** Loads a .srt/.vtt file as subtitles (replaces earlier subtitles, keeps your own text). */
+    fun importSubtitles(uri: Uri) {
+        val t = template ?: return
+        viewModelScope.launch {
+            val cues = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)!!.bufferedReader().use { Srt.parse(it.readText()) } }.getOrNull()
+            }
+            if (cues.isNullOrEmpty()) {
+                message = "That file has no subtitles Montaj can read. Use an .srt or .vtt file."
+                return@launch
+            }
+            pushUndo("Import subtitles")
+            captions.removeAll { it.isSubtitle }
+            captions.addAll(cues.map { Caption(it.text, it.startMs, it.endMs, t.captionStyle, isSubtitle = true) })
+            captions.sortBy { it.startMs }
+            val late = cues.count { it.startMs >= totalMs }
+            message = "Imported ${cues.size} subtitle lines." +
+                if (late > 0) " $late of them start after the video ends; make the video longer or edit their times." else ""
+        }
+    }
+
     fun saveSrt() {
         val subs = allCaptions()
         if (subs.isEmpty()) {
