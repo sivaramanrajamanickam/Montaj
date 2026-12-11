@@ -34,15 +34,11 @@ object OnlineMusic {
 
     suspend fun search(query: String): List<OnlineTrack> = withContext(Dispatchers.IO) {
         val q = URLEncoder.encode(query.ifBlank { "background music" }, "UTF-8")
-        val url = URL("$API?q=$q&license_type=commercial&category=music&page_size=30")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000
-            readTimeout = 20000
-            setRequestProperty("User-Agent", "Montaj-Android/0.1")
-        }
-        try {
-            if (conn.responseCode != 200) error("Music search failed (HTTP ${conn.responseCode})")
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
+        // Openverse only allows up to 20 results per page without an account (more gives HTTP 401).
+        val body = get("$API?q=$q&license_type=commercial&category=music&page_size=20")
+            ?: get("$API?q=$q&license_type=commercial&page_size=20")
+            ?: error("Music search is unavailable right now. Please try again later, or upload your own audio.")
+        run {
             val results = JSONObject(body).optJSONArray("results") ?: return@withContext emptyList()
             (0 until results.length()).mapNotNull { i ->
                 val o = results.getJSONObject(i)
@@ -59,6 +55,21 @@ object OnlineMusic {
                     pageUrl = o.optString("foreign_landing_url"),
                 )
             }
+        }
+    }
+
+    /** Returns the body for HTTP 200, or null for any other answer. */
+    private fun get(url: String): String? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 20000
+            setRequestProperty("User-Agent", "Montaj-Android/0.1 (personal video editor)")
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            if (conn.responseCode == 200) conn.inputStream.bufferedReader().use { it.readText() } else null
+        } catch (e: java.io.IOException) {
+            null
         } finally {
             conn.disconnect()
         }

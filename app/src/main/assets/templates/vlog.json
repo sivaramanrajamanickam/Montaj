@@ -10,6 +10,40 @@
   "zoomEnd": 1.15,
   "letterbox": false,
   "accentColor": "#4FC3F7",
-  "titleStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 96, "bold": true, "outline": false, "shadow": false, "background": true, "position": "TOP" },
-  "captionStyle": { "font": "SANS", "colorHex": "#FFFFFF", "sizePx": 50, "bold": false, "outline": false, "shadow": false, "background": true, "position": "BOTTOM" }
+  "titleStyle": {
+    "font": "SANS",
+    "colorHex": "#FFFFFF",
+    "sizePx": 96,
+    "bold": true,
+    "outline": false,
+    "shadow": false,
+    "background": true,
+    "position": "TOP"
+  },
+  "captionStyle": {
+    "font": "SANS",
+    "colorHex": "#FFFFFF",
+    "sizePx": 50,
+    "bold": false,
+    "outline": false,
+    "shadow": false,
+    "background": true,
+    "position": "BOTTOM"
+  },
+  "transitionPool": [
+    "CUT",
+    "CUT",
+    "CUT",
+    "WHIP",
+    "ZOOM_PUNCH",
+    "SLIDE_UP",
+    "FLASH"
+  ],
+  "pacing": [
+    1.0,
+    0.8,
+    1.2,
+    0.7,
+    1.1
+  ]
 }

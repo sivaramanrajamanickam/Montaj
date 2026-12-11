@@ -264,6 +264,8 @@ private fun Transition?.icon() = when (this) {
     Transition.FLASH -> Icons.Default.FlashOn
     Transition.ZOOM_PUNCH -> Icons.Default.ZoomIn
     Transition.WHIP -> Icons.Default.SwipeLeft
+    Transition.SLIDE_UP -> Icons.Default.SwipeUp
+    Transition.SHAKE -> Icons.Default.Vibration
     Transition.SPIN -> Icons.Default.Autorenew
     else -> Icons.Default.ContentCut
 }
@@ -338,14 +340,15 @@ private fun StyleTab(vm: MontajViewModel) {
                 Box(Modifier.fillMaxWidth().height(40.dp).background(accent.copy(alpha = 0.8f), RoundedCornerShape(8.dp)))
                 Spacer(Modifier.height(6.dp))
                 Text(t.name, style = MaterialTheme.typography.labelLarge)
-                Text(formatSeconds(t.photoDurationMs) + " · " + t.transition.label, color = Muted, style = MaterialTheme.typography.bodyMedium)
+                Text(formatSeconds(t.photoDurationMs) + " · " + (if (t.transitionPool.isEmpty()) t.transition.label else "${t.transitionPool.distinct().size} transitions"), color = Muted, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
     Text("Transitions", style = MaterialTheme.typography.titleMedium)
-    Text("Tap the round icons between clips to pick each transition, or set them all here.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+    Text("Each style mixes its own transitions and shot lengths. Remix shuffles them for a fresh cut. Tap the round icons between clips to choose one yourself.", color = Muted, style = MaterialTheme.typography.bodyMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = vm::autoTransitions) { Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Auto") }
+        Button(onClick = vm::remix) { Icon(Icons.Default.Casino, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Remix") }
+        FilledTonalButton(onClick = vm::autoTransitions) { Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Auto") }
         var open by remember { mutableStateOf(false) }
         Box {
             OutlinedButton(onClick = { open = true }) { Text("Set all…") }

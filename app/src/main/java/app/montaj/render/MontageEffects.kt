@@ -54,6 +54,12 @@ class MotionEffect(
             when (tr) {
                 Transition.ZOOM_PUNCH -> { val z = 1f + 0.35f * ease; m.postScale(z, z) }
                 Transition.WHIP -> m.postTranslate(2f * ease, 0f)
+                Transition.SLIDE_UP -> m.postTranslate(0f, -2f * ease)
+                Transition.SHAKE -> {
+                    val wobble = kotlin.math.sin(sinceStart / 18.0).toFloat() * 0.06f * left
+                    m.postScale(1.08f, 1.08f)
+                    m.postTranslate(wobble, wobble * 0.6f)
+                }
                 Transition.SPIN -> { m.postRotate(120f * ease); val z = 1f + 0.5f * ease; m.postScale(z, z) }
                 else -> Unit
             }
@@ -83,7 +89,7 @@ class ColorTransitionEffect(
                 if (inT == Transition.FADE_BLACK) black = maxOf(black, a) else white = maxOf(white, a)
             }
             // Going out of this shot into the next one (or the end of the video).
-            val outT = segments.getOrNull(i + 1)?.transitionIn ?: template.transition.takeIf { it == Transition.FADE_BLACK }
+            val outT = segments.getOrNull(i + 1)?.transitionIn ?: Transition.FADE_BLACK.takeIf { template.transition == it || it in template.transitionPool }
             if (outT != null && outT.isColor) {
                 val half = (template.lengthOf(outT) / 2).coerceAtLeast(1)
                 val a = (1f - (s.endMs - tMs).toFloat() / half).coerceIn(0f, 1f)

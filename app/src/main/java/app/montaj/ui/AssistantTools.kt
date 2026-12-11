@@ -81,6 +81,7 @@ fun MontajViewModel.stateJson(): String {
         JSONObject().put("id", it.id).put("name", it.name).put("description", it.description)
             .put("photoDurationMs", it.photoDurationMs).put("videoClipMaxMs", it.videoClipMaxMs)
             .put("defaultTransition", it.transition.name).put("kenBurnsZoom", it.kenBurns)
+            .put("transitionMix", JSONArray(it.transitionPool.map { t -> t.name }.distinct()))
     }))
     o.put("transitions", JSONArray(transitionNames))
     o.put("clips", JSONArray(clips.mapIndexed { i, c ->
@@ -89,7 +90,8 @@ fun MontajViewModel.stateJson(): String {
             .put("sourceDurationMs", c.sourceDurationMs)
             .put("startsAtMs", seg?.startMs).put("onScreenMs", seg?.durationMs)
             .put("customDurationMs", c.durationOverrideMs)
-            .put("transitionIn", c.transitionIn?.name ?: "TEMPLATE_DEFAULT")
+            .put("transitionIn", seg?.transitionIn?.name)
+            .put("transitionChosenByUser", c.transitionIn != null)
     }))
     o.put("title", title)
     template?.let { o.put("templateTitleStyle", styleJson(it.titleStyle)).put("templateCaptionStyle", styleJson(it.captionStyle)) }
@@ -155,6 +157,10 @@ fun MontajViewModel.buildAssistantTools(): List<EditorTool> = listOf(
         setClipDuration(i, a.longOrNull("durationMs"))
         setClipTransition(i, (a["transition"] as String?)?.let { Transition.valueOf(it) })
         "Clip $i updated."
+    },
+
+    EditorTool("remix", "Re-roll the style's shot rhythm and transition mix (clears per-clip choices).", emptyMap()) {
+        remix(); "Remixed."
     },
 
     EditorTool("auto_transitions", "Let the app pick varied transitions that suit the template's pace.", emptyMap()) {

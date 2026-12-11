@@ -83,7 +83,8 @@ fun TemplateCard(t: Template, selected: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Tag("${formatSeconds(t.photoDurationMs)} per photo")
-                Tag(t.transition.label)
+                Tag(if (t.transitionPool.isEmpty()) t.transition.label else "${t.transitionPool.distinct().size} transitions")
+                if (t.pacing.distinct().size > 1) Tag("Dynamic pace")
                 if (t.kenBurns) Tag("Zoom")
             }
         }

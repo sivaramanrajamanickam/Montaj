@@ -80,7 +80,16 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
     var musicResults by mutableStateOf<List<OnlineTrack>>(emptyList())
     var musicSearching by mutableStateOf(false)
 
-    val segments by derivedStateOf { template?.let { Timeline.build(clips.toList(), it) } ?: emptyList() }
+    /** Drives each style's variation; "Remix" picks a new one. */
+    var variationSeed by mutableStateOf(System.currentTimeMillis())
+    val segments by derivedStateOf { template?.let { Timeline.build(clips.toList(), it, variationSeed) } ?: emptyList() }
+
+    /** New shot rhythm and transition mix in the same style. Clears per-clip picks so the style takes over. */
+    fun remix() {
+        pushUndo("Remix")
+        clips.indices.forEach { clips[it] = clips[it].copy(transitionIn = null, durationOverrideMs = null) }
+        variationSeed = System.nanoTime()
+    }
     val totalMs by derivedStateOf { Timeline.totalMs(segments) }
 
     private var exporter: Exporter? = null

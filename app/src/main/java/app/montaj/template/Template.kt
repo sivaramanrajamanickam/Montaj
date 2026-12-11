@@ -12,10 +12,12 @@ enum class Transition(val label: String, val defaultMs: Long) {
     FLASH("Flash", 250),
     ZOOM_PUNCH("Zoom punch", 350),
     WHIP("Whip pan", 300),
+    SLIDE_UP("Slide up", 350),
+    SHAKE("Shake", 400),
     SPIN("Spin", 450);
 
     val isColor: Boolean get() = this == FADE_BLACK || this == FLASH
-    val isMotion: Boolean get() = this == ZOOM_PUNCH || this == WHIP || this == SPIN
+    val isMotion: Boolean get() = this == ZOOM_PUNCH || this == WHIP || this == SLIDE_UP || this == SHAKE || this == SPIN
 }
 
 /**
@@ -32,7 +34,18 @@ data class Template(
     val photoDurationMs: Long,
     /** Longest part of each video to use. 0 keeps the whole video. */
     val videoClipMaxMs: Long,
+    /** Main transition, used when [transitionPool] is empty. */
     val transition: Transition = Transition.CUT,
+    /**
+     * Transitions this style mixes through the video. Repeat an entry to make it
+     * more common. Empty means every cut uses [transition].
+     */
+    val transitionPool: List<Transition> = emptyList(),
+    /**
+     * Shot-length rhythm: multipliers applied to [photoDurationMs] in a repeating
+     * pattern, so shots aren't all the same length. [1.0] gives even pacing.
+     */
+    val pacing: List<Float> = listOf(1f),
     /** Transition length. 0 uses each transition's own default length. */
     val transitionMs: Long = 0,
     /** Slow zoom on every shot (Ken Burns effect). */
@@ -70,6 +83,6 @@ object TemplateRepository {
 /** Transition length for [t] under [template]. */
 fun Template.lengthOf(t: Transition): Long = when {
     t == Transition.CUT -> 0
-    transitionMs > 0 -> transitionMs
+    transitionMs > 0 && t == transition -> transitionMs
     else -> t.defaultMs
 }

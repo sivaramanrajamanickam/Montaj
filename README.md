@@ -6,7 +6,8 @@ An Android app that turns the photos and videos on your phone into a 16:9 landsc
 
 - **Pick media** with the system photo picker, or use **Auto select** to grab a spread of your photos and videos from the last 7, 30 or 90 days.
 - **Styles (templates):** Cinematic, Fast Cuts, Flash Beat, Memories and Vlog. Each one sets pacing, transitions, zoom and text styles. Templates are JSON files in `app/src/main/assets/templates/`, so new ones can be added without code changes. The app also loads extra templates from its `files/templates/` folder.
-- **Transitions:** cut, fade, flash, zoom punch, whip pan and spin. Pick one per cut by tapping the icon between clips, set them all at once, or tap **Auto transitions**.
+- **Dynamic styles:** each style mixes several transitions and varies shot lengths in a rhythm, so no two cuts feel the same. **Remix** re-rolls the mix for a fresh edit in the same style.
+- **Transitions:** cut, fade, flash, zoom punch, whip pan, slide up, shake and spin. Pick one per cut by tapping the icon between clips, set them all at once, or tap **Auto transitions**.
 - **Clip timing:** tap a clip to change how long it stays on screen, move it or remove it. You can also shuffle the clips.
 - **Music:** upload your own audio file, or search free Creative Commons music (via [Openverse](https://openverse.org)). Set the volume and the song's start point, and choose whether to keep the videos' own sound. The app shows the credit line when a track needs one.
 - **Text and captions:** pause anywhere and tap **Add text here**. Choose the font, colour, size, outline, shadow, background box and position, with a live preview. You can also add an opening title.
