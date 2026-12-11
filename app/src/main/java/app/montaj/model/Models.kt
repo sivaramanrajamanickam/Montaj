@@ -11,6 +11,8 @@ data class MediaClip(
     val isVideo: Boolean,
     /** Full length of the source video in ms (0 for photos). */
     val sourceDurationMs: Long,
+    /** Downsized copy used for rendering photos (see PhotoPrep). Null uses [uri]. */
+    val renderUri: Uri? = null,
     /** Custom on-screen time for this shot. Null uses the template's pacing. */
     val durationOverrideMs: Long? = null,
     /** Transition into this shot. Null uses the template's default. */

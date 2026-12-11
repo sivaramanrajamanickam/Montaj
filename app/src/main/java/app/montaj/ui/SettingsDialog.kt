@@ -79,6 +79,14 @@ fun SettingsDialog(vm: MontajViewModel, onDismiss: () -> Unit) {
                     OutlinedButton(onClick = vm::removeApiKey) { Text("Remove API key") }
                 }
                 HorizontalDivider()
+                Text("Export quality", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = vm.exportHeight == 1080, onClick = { vm.chooseExportHeight(1080) }); Text("1080p (sharper)")
+                    Spacer(Modifier.width(12.dp))
+                    RadioButton(selected = vm.exportHeight == 720, onClick = { vm.chooseExportHeight(720) }); Text("720p (faster)")
+                }
+                Text("720p is safer on phones with less memory.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+                HorizontalDivider()
                 Text("Music credits", style = MaterialTheme.typography.titleMedium)
                 Text("Online tracks come from Openverse and are Creative Commons licensed. Some need a credit line, which Montaj shows in the Music tab so you can paste it into your video description.", color = Muted)
                 Text("Auto captions", style = MaterialTheme.typography.titleMedium)

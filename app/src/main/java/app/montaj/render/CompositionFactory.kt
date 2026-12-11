@@ -39,7 +39,7 @@ object CompositionFactory {
      * the UI instead so edits show up instantly.
      * @param withGlobalEffects false gives a plain preview if a device can't run the effects live.
      */
-    fun build(spec: MontageSpec, burnCaptions: Boolean, withGlobalEffects: Boolean = true): Composition {
+    fun build(spec: MontageSpec, burnCaptions: Boolean, withGlobalEffects: Boolean = true, outputHeight: Int = 1080): Composition {
         val videoItems = spec.segments.map { seg -> editedItem(seg, spec.keepOriginalAudio) }
         @Suppress("DEPRECATION")
         val sequences = mutableListOf(EditedMediaItemSequence(videoItems, /* isLooping= */ false))
@@ -79,6 +79,11 @@ object CompositionFactory {
             if (burnCaptions) captionLanes(spec.captions).forEach { overlays.add(CaptionLaneOverlay(it)) }
             if (overlays.isNotEmpty()) videoEffects.add(OverlayEffect(ImmutableList.copyOf(overlays)))
         }
+        // Smaller output for phones that struggle with 1080p. Everything above is laid out at
+        // 1920x1080 and scaled down last, so text and frames keep their proportions.
+        if (outputHeight < Timeline.OUTPUT_HEIGHT) {
+            videoEffects.add(Presentation.createForWidthAndHeight(outputHeight * 16 / 9, outputHeight, Presentation.LAYOUT_SCALE_TO_FIT))
+        }
 
         return Composition.Builder(sequences)
             .setEffects(Effects(emptyList(), videoEffects))
@@ -107,7 +112,7 @@ object CompositionFactory {
                 .build()
         } else {
             val item = MediaItem.Builder()
-                .setUri(seg.clip.uri)
+                .setUri(seg.clip.renderUri ?: seg.clip.uri)
                 .setImageDurationMs(seg.durationMs)
                 .build()
             @Suppress("DEPRECATION")

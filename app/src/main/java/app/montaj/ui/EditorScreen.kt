@@ -61,6 +61,7 @@ fun EditorScreen(vm: MontajViewModel) {
     DisposableEffect(Unit) { onDispose { player.release() } }
 
     var plainPreview by remember { mutableStateOf(false) }
+    var previewBroken by remember { mutableStateOf(false) }
     var positionMs by remember { mutableLongStateOf(0L) }
     var playing by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(EditorTab.STYLE) }
@@ -76,15 +77,22 @@ fun EditorScreen(vm: MontajViewModel) {
         delay(250)
         val spec = vm.spec() ?: return@LaunchedEffect
         val pos = player.currentPosition
-        player.setComposition(CompositionFactory.build(spec, burnCaptions = false, withGlobalEffects = !plainPreview))
-        player.prepare()
-        player.seekTo(pos.coerceIn(0, (vm.totalMs - 1).coerceAtLeast(0)))
+        try {
+            player.setComposition(CompositionFactory.build(spec, burnCaptions = false, withGlobalEffects = !plainPreview, outputHeight = vm.exportHeight))
+            player.prepare()
+            player.seekTo(pos.coerceIn(0, (vm.totalMs - 1).coerceAtLeast(0)))
+        } catch (e: Exception) {
+            app.montaj.CrashReporter.note(context, "preview", e)
+            if (!plainPreview) plainPreview = true
+            else previewBroken = true
+        }
     }
     DisposableEffect(player) {
         val l = object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 // Some phones can't run all effects live; fall back to a simpler preview (export still has everything).
-                if (!plainPreview) plainPreview = true else vm.message = "Preview error: ${error.message}"
+                app.montaj.CrashReporter.note(context, "preview player", error)
+                if (!plainPreview) plainPreview = true else previewBroken = true
             }
         }
         player.addListener(l)
@@ -138,6 +146,13 @@ fun EditorScreen(vm: MontajViewModel) {
                     modifier = Modifier.fillMaxSize(),
                 )
                 CaptionOverlay(vm.allCaptions(), positionMs, Modifier.matchParentSize())
+                if (previewBroken) {
+                    Text(
+                        "Live preview isn't available on this phone, but Export still works.",
+                        Modifier.align(Alignment.Center).padding(24.dp),
+                        color = Muted,
+                    )
+                }
                 if (!playing) {
                     Icon(
                         Icons.Default.PlayArrow, "Play",

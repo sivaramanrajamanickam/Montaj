@@ -28,12 +28,13 @@ class Exporter(private val context: Context) {
     /** Must be called on the main thread. */
     fun export(
         spec: MontageSpec,
+        outputHeight: Int,
         onProgress: (Int) -> Unit,
         onDone: (Uri) -> Unit,
         onError: (String) -> Unit,
     ) {
         val out = File(context.cacheDir, "export_${System.currentTimeMillis()}.mp4")
-        val composition = CompositionFactory.build(spec, burnCaptions = true)
+        val composition = CompositionFactory.build(spec, burnCaptions = true, outputHeight = outputHeight)
         val t = Transformer.Builder(context)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)

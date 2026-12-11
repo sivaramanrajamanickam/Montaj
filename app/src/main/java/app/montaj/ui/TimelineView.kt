@@ -73,7 +73,7 @@ private object FrameCache {
 private fun FilmFrame(uri: Uri, isVideo: Boolean, atMs: Long, modifier: Modifier) {
     val context = LocalContext.current
     val bmp by produceState<Bitmap?>(null, uri, atMs) {
-        value = withContext(Dispatchers.IO) { FrameCache.load(context, uri, isVideo, atMs) }
+        value = withContext(ThumbLoader) { FrameCache.load(context, uri, isVideo, atMs) }
     }
     Box(modifier.background(PanelHigh)) {
         bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize()) }

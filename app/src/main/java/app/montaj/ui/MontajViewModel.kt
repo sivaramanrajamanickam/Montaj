@@ -28,6 +28,7 @@ import app.montaj.music.OnlineTrack
 import app.montaj.render.Exporter
 import app.montaj.render.MontageSpec
 import app.montaj.media.AutoPick
+import app.montaj.media.PhotoPrep
 import app.montaj.render.AutoTransitions
 import app.montaj.render.Timeline
 import app.montaj.template.FrameStyle
@@ -97,6 +98,20 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
     val totalMs by derivedStateOf { Timeline.totalMs(segments) }
 
     private var exporter: Exporter? = null
+
+    /** Phones with little memory export at 720p by default; can be changed in Settings. */
+    private val weakDevice: Boolean = run {
+        val am = app.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mem = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        am.isLowRamDevice || mem.totalMem < 4L * 1024 * 1024 * 1024
+    }
+    private val prefs = app.getSharedPreferences("montaj", android.content.Context.MODE_PRIVATE)
+    var exportHeight by mutableStateOf(prefs.getInt("export_height", if (weakDevice) 720 else 1080))
+
+    fun chooseExportHeight(h: Int) {
+        exportHeight = h
+        prefs.edit().putInt("export_height", h).apply()
+    }
     private var captionJob: Job? = null
 
     // ---- Undo ----
@@ -153,7 +168,12 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
         if (found.isEmpty()) return 0
         pushUndo("Auto select")
         val existing = clips.map { it.uri }.toSet()
-        clips.addAll(found.map { it.clip }.filter { it.uri !in existing })
+        val fresh = withContext(Dispatchers.IO) {
+            found.map { it.clip }.filter { it.uri !in existing }.map { c ->
+                if (c.isVideo) c else c.copy(renderUri = PhotoPrep.prepare(context, c.uri))
+            }
+        }
+        clips.addAll(fresh)
         return found.size
     }
 
@@ -283,7 +303,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
     fun addMedia(uris: List<Uri>) {
         viewModelScope.launch {
             if (clips.isNotEmpty()) pushUndo("Add media")
-            busy = "Reading your media…"
+            busy = "Preparing your photos and videos…"
             val added = withContext(Dispatchers.IO) { uris.mapNotNull { toClip(it) } }
             clips.addAll(added)
             busy = null
@@ -302,7 +322,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
                 r.release()
             }
         } else {
-            MediaClip(uri, isVideo = false, sourceDurationMs = 0)
+            MediaClip(uri, isVideo = false, sourceDurationMs = 0, renderUri = PhotoPrep.prepare(context, uri))
         }
     }.getOrNull()
 
@@ -449,6 +469,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
         exportState = ExportState.Running(0)
         e.export(
             s,
+            exportHeight,
             onProgress = { exportState = ExportState.Running(it) },
             onDone = { exportState = ExportState.Done(it) },
             onError = { exportState = ExportState.Failed(it) },
