@@ -1,6 +1,7 @@
 package app.montaj.render
 
 import app.montaj.model.MediaClip
+import app.montaj.template.FrameStyle
 import app.montaj.template.Template
 import app.montaj.template.Transition
 
@@ -14,6 +15,8 @@ data class Segment(
     val durationMs: Long,
     /** Transition into this shot (resolved from the clip or the template). */
     val transitionIn: Transition,
+    /** Frame drawn around this shot. */
+    val frame: FrameStyle = FrameStyle.NONE,
 ) {
     val endMs: Long get() = startMs + durationMs
 }
@@ -27,7 +30,17 @@ object Timeline {
      * Lays out the montage. [seed] drives the style's variation (shot rhythm and
      * transition mix), so "Remix" gives a fresh but still on-style edit.
      */
-    fun build(clips: List<MediaClip>, template: Template, seed: Long = 0L): List<Segment> {
+    fun build(clips: List<MediaClip>, template: Template, seed: Long = 0L, frameChoice: FrameStyle? = null): List<Segment> {
+        val frame = frameChoice ?: template.frameStyle
+        val frameRnd = java.util.Random(seed * 31 + 7)
+        var lastFrame: FrameStyle? = null
+        fun frameFor(): FrameStyle {
+            if (frame != FrameStyle.MIX) return frame
+            var f = FrameStyle.drawable[frameRnd.nextInt(FrameStyle.drawable.size)]
+            if (f == lastFrame) f = FrameStyle.drawable[(FrameStyle.drawable.indexOf(f) + 1) % FrameStyle.drawable.size]
+            lastFrame = f
+            return f
+        }
         val rnd = java.util.Random(seed xor template.id.hashCode().toLong())
         val pacing = template.pacing.ifEmpty { listOf(1f) }
         val offset = rnd.nextInt(pacing.size)
@@ -44,7 +57,7 @@ object Timeline {
                 (template.photoDurationMs * factor).toLong()
             }
             val duration = (if (clip.isVideo) minOf(wanted, clip.sourceDurationMs) else wanted).coerceAtLeast(300)
-            val seg = Segment(clip, cursor, 0L, duration, clip.transitionIn ?: styleTransitions[i])
+            val seg = Segment(clip, cursor, 0L, duration, clip.transitionIn ?: styleTransitions[i], frameFor())
             cursor += duration
             seg
         }

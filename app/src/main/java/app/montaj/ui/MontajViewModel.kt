@@ -30,6 +30,7 @@ import app.montaj.render.MontageSpec
 import app.montaj.media.AutoPick
 import app.montaj.render.AutoTransitions
 import app.montaj.render.Timeline
+import app.montaj.template.FrameStyle
 import app.montaj.template.Template
 import app.montaj.template.Transition
 import java.io.ByteArrayOutputStream
@@ -50,6 +51,7 @@ data class EditorSnapshot(
     val music: MusicTrack?,
     val keepOriginalAudio: Boolean,
     val label: String,
+    val frameChoice: FrameStyle? = null,
 )
 
 sealed interface ExportState {
@@ -82,7 +84,9 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Drives each style's variation; "Remix" picks a new one. */
     var variationSeed by mutableStateOf(System.currentTimeMillis())
-    val segments by derivedStateOf { template?.let { Timeline.build(clips.toList(), it, variationSeed) } ?: emptyList() }
+    /** Frame around the video; null uses the style's own frame. */
+    var frameChoice by mutableStateOf<FrameStyle?>(null)
+    val segments by derivedStateOf { template?.let { Timeline.build(clips.toList(), it, variationSeed, frameChoice) } ?: emptyList() }
 
     /** New shot rhythm and transition mix in the same style. Clears per-clip picks so the style takes over. */
     fun remix() {
@@ -100,7 +104,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
     val undoStack = mutableStateListOf<EditorSnapshot>()
 
     fun pushUndo(label: String) {
-        undoStack.add(EditorSnapshot(clips.toList(), template?.id, title, captions.toList(), music, keepOriginalAudio, label))
+        undoStack.add(EditorSnapshot(clips.toList(), template?.id, title, captions.toList(), music, keepOriginalAudio, label, frameChoice))
         if (undoStack.size > 30) undoStack.removeAt(0)
     }
 
@@ -112,6 +116,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
         captions.clear(); captions.addAll(s.captions)
         music = s.music
         keepOriginalAudio = s.keepOriginalAudio
+        frameChoice = s.frameChoice
     }
 
     // ---- Transitions ----

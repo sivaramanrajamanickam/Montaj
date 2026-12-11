@@ -65,14 +65,17 @@ object CompositionFactory {
         val videoEffects = mutableListOf<Effect>()
         if (withGlobalEffects) {
             val transitions = spec.segments.map { it.transitionIn } + spec.template.transition
-            if ((spec.template.kenBurns && spec.template.zoomEnd > 1f) || transitions.any { it.isMotion }) {
+            val framed = spec.segments.any { it.frame != app.montaj.template.FrameStyle.NONE }
+            if ((spec.template.kenBurns && spec.template.zoomEnd > 1f) || transitions.any { it.isMotion } || framed) {
                 videoEffects.add(MotionEffect(spec.segments, spec.template))
             }
             if (transitions.any { it.isColor }) {
                 videoEffects.add(ColorTransitionEffect(spec.segments, spec.template))
             }
             val overlays = mutableListOf<TextureOverlay>()
+            if (framed) overlays.add(FrameOverlay(spec.segments))
             if (spec.template.letterbox) overlays.add(LetterboxOverlay())
+            if (transitions.any { it.isCartoon }) overlays.add(CartoonTransitionOverlay(spec.segments, spec.template))
             if (burnCaptions) captionLanes(spec.captions).forEach { overlays.add(CaptionLaneOverlay(it)) }
             if (overlays.isNotEmpty()) videoEffects.add(OverlayEffect(ImmutableList.copyOf(overlays)))
         }

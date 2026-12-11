@@ -84,6 +84,8 @@ fun MontajViewModel.stateJson(): String {
             .put("transitionMix", JSONArray(it.transitionPool.map { t -> t.name }.distinct()))
     }))
     o.put("transitions", JSONArray(transitionNames))
+    o.put("frames", JSONArray(app.montaj.template.FrameStyle.entries.map { it.name }))
+    o.put("frame", frameChoice?.name ?: "STYLE_DEFAULT (${template?.frameStyle?.name})")
     o.put("clips", JSONArray(clips.mapIndexed { i, c ->
         val seg = segs.getOrNull(i)
         JSONObject().put("index", i).put("type", if (c.isVideo) "video" else "photo")
@@ -92,6 +94,7 @@ fun MontajViewModel.stateJson(): String {
             .put("customDurationMs", c.durationOverrideMs)
             .put("transitionIn", seg?.transitionIn?.name)
             .put("transitionChosenByUser", c.transitionIn != null)
+            .put("frame", seg?.frame?.name)
     }))
     o.put("title", title)
     template?.let { o.put("templateTitleStyle", styleJson(it.titleStyle)).put("templateCaptionStyle", styleJson(it.captionStyle)) }
@@ -157,6 +160,16 @@ fun MontajViewModel.buildAssistantTools(): List<EditorTool> = listOf(
         setClipDuration(i, a.longOrNull("durationMs"))
         setClipTransition(i, (a["transition"] as String?)?.let { Transition.valueOf(it) })
         "Clip $i updated."
+    },
+
+    EditorTool(
+        "set_frame",
+        "Set the decorative frame around the video. MIX changes the frame from clip to clip. null uses the style's own frame.",
+        mapOf("frame" to enumOrNull(app.montaj.template.FrameStyle.entries.map { it.name }, "Frame style")),
+    ) { a ->
+        pushUndo("Frame")
+        frameChoice = (a["frame"] as String?)?.let { app.montaj.template.FrameStyle.valueOf(it) }
+        "Frame set."
     },
 
     EditorTool("remix", "Re-roll the style's shot rhythm and transition mix (clears per-clip choices).", emptyMap()) {

@@ -1,0 +1,52 @@
+{
+  "id": "cartoon",
+  "name": "Cartoon Fun",
+  "description": "Comic-book frames, POW! bursts and star, heart and circle wipes. Playful and bright.",
+  "photoDurationMs": 1800,
+  "videoClipMaxMs": 3000,
+  "transition": "COMIC_POP",
+  "transitionMs": 0,
+  "transitionPool": [
+    "COMIC_POP",
+    "IRIS",
+    "STAR",
+    "HEART",
+    "ZOOM_PUNCH",
+    "SHAKE",
+    "COMIC_POP",
+    "CUT"
+  ],
+  "pacing": [
+    1.0,
+    0.7,
+    1.2,
+    0.6,
+    1.0,
+    1.4
+  ],
+  "kenBurns": true,
+  "zoomEnd": 1.08,
+  "letterbox": false,
+  "frameStyle": "MIX",
+  "accentColor": "#FFD23F",
+  "titleStyle": {
+    "font": "CASUAL",
+    "colorHex": "#FFEB3B",
+    "sizePx": 112,
+    "bold": true,
+    "outline": true,
+    "shadow": true,
+    "background": false,
+    "position": "MIDDLE"
+  },
+  "captionStyle": {
+    "font": "CASUAL",
+    "colorHex": "#FFFFFF",
+    "sizePx": 58,
+    "bold": true,
+    "outline": true,
+    "shadow": false,
+    "background": false,
+    "position": "BOTTOM"
+  }
+}

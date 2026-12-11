@@ -36,7 +36,9 @@
     "FADE_BLACK",
     "CUT",
     "SLIDE_UP",
-    "ZOOM_PUNCH"
+    "ZOOM_PUNCH",
+    "HEART",
+    "IRIS"
   ],
   "pacing": [
     1.0,
@@ -44,5 +46,6 @@
     0.9,
     1.4,
     1.0
-  ]
+  ],
+  "frameStyle": "POLAROID"
 }

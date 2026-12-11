@@ -46,6 +46,7 @@ import app.montaj.model.Caption
 import app.montaj.render.CaptionRenderer
 import app.montaj.render.CompositionFactory
 import app.montaj.render.Timeline
+import app.montaj.template.FrameStyle
 import app.montaj.template.Transition
 import kotlinx.coroutines.delay
 
@@ -235,6 +236,10 @@ private fun Transition?.icon() = when (this) {
     Transition.SLIDE_UP -> Icons.Default.SwipeUp
     Transition.SHAKE -> Icons.Default.Vibration
     Transition.SPIN -> Icons.Default.Autorenew
+    Transition.IRIS -> Icons.Default.RadioButtonUnchecked
+    Transition.HEART -> Icons.Default.Favorite
+    Transition.STAR -> Icons.Default.Star
+    Transition.COMIC_POP -> Icons.Default.Celebration
     else -> Icons.Default.ContentCut
 }
 
@@ -310,6 +315,20 @@ private fun StyleTab(vm: MontajViewModel) {
                 Text(t.name, style = MaterialTheme.typography.labelLarge)
                 Text(formatSeconds(t.photoDurationMs) + " · " + (if (t.transitionPool.isEmpty()) t.transition.label else "${t.transitionPool.distinct().size} transitions"), color = Muted, style = MaterialTheme.typography.bodyMedium)
             }
+        }
+    }
+    Text("Frame", style = MaterialTheme.typography.titleMedium)
+    Text("A frame around your video. Mix changes the frame from clip to clip.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        item {
+            FilterChip(
+                selected = vm.frameChoice == null,
+                onClick = { vm.pushUndo("Frame"); vm.frameChoice = null },
+                label = { Text("Style default (${vm.template?.frameStyle?.label ?: "None"})") },
+            )
+        }
+        items(FrameStyle.entries) { f ->
+            FilterChip(selected = vm.frameChoice == f, onClick = { vm.pushUndo("Frame"); vm.frameChoice = f }, label = { Text(f.label) })
         }
     }
     Text("Transitions", style = MaterialTheme.typography.titleMedium)

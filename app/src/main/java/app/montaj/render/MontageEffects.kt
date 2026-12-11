@@ -10,6 +10,7 @@ import androidx.media3.common.OverlaySettings
 import androidx.media3.effect.RgbMatrix
 import androidx.media3.effect.StaticOverlaySettings
 import app.montaj.model.Caption
+import app.montaj.template.FrameStyle
 import app.montaj.template.Template
 import app.montaj.template.Transition
 import app.montaj.template.lengthOf
@@ -44,6 +45,13 @@ class MotionEffect(
             val drift = (template.zoomEnd - 1f) * 0.5f * (if (i % 3 == 0) 1f else -1f) * progress
             m.postScale(scale, scale)
             m.postTranslate(drift, 0f)
+        }
+
+        // Shrink/move the picture into the frame's window.
+        val (inset, dy) = FrameArt.inset(s.frame)
+        if (inset != 1f || dy != 0f) {
+            m.postScale(inset, inset)
+            m.postTranslate(0f, dy)
         }
 
         val tr = s.transitionIn
@@ -134,6 +142,97 @@ class CaptionLaneOverlay(captions: List<Caption>) : BitmapOverlay() {
             .setBackgroundFrameAnchor(0f, CaptionRenderer.anchorY(c.style))
             .setAlphaScale(alpha)
             .build()
+    }
+}
+
+/** The frame style around each shot (can change from shot to shot when the frame is "Mix"). */
+@UnstableApi
+class FrameOverlay(private val segments: List<Segment>) : BitmapOverlay() {
+    private val bitmaps = HashMap<FrameStyle, Bitmap>()
+    private val empty: Bitmap = createBitmap(2, 2)
+
+    private fun styleAt(tMs: Long): FrameStyle =
+        Timeline.segmentAt(segments, tMs).takeIf { it >= 0 }?.let { segments[it].frame } ?: FrameStyle.NONE
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap {
+        val st = styleAt(presentationTimeUs / 1000)
+        if (st == FrameStyle.NONE || st == FrameStyle.MIX) return empty
+        return bitmaps.getOrPut(st) { FrameArt.frame(st) }
+    }
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+        val st = styleAt(presentationTimeUs / 1000)
+        val b = StaticOverlaySettings.Builder()
+        return if (st == FrameStyle.NONE || st == FrameStyle.MIX) b.setAlphaScale(0f).build()
+        else b.setScale(Timeline.OUTPUT_WIDTH.toFloat() / FrameArt.FRAME_W, Timeline.OUTPUT_HEIGHT.toFloat() / FrameArt.FRAME_H).build()
+    }
+}
+
+/** Cartoon transitions: circle/heart/star wipes and comic "POW!" bursts on the cuts. */
+@UnstableApi
+class CartoonTransitionOverlay(
+    private val segments: List<Segment>,
+    private val template: Template,
+) : BitmapOverlay() {
+    private val steps = 12
+    private val masks = HashMap<Pair<Transition, Int>, Bitmap>()
+    private val bursts = HashMap<Int, Bitmap>()
+    private val empty: Bitmap = createBitmap(2, 2)
+
+    private sealed interface State
+    private data class Wipe(val type: Transition, val step: Int) : State
+    private data class Pop(val cut: Int, val progress: Float) : State
+
+    private fun stateAt(tMs: Long): State? {
+        val i = Timeline.segmentAt(segments, tMs)
+        if (i < 0) return null
+        val s = segments[i]
+        // Burst around a cut: half before, half after.
+        val next = segments.getOrNull(i + 1)
+        if (next != null && next.transitionIn == Transition.COMIC_POP) {
+            val half = template.lengthOf(Transition.COMIC_POP) / 2
+            if (s.endMs - tMs < half) return Pop(i + 1, (tMs - (s.endMs - half)).toFloat() / (2 * half))
+        }
+        if (i > 0 && s.transitionIn == Transition.COMIC_POP) {
+            val half = template.lengthOf(Transition.COMIC_POP) / 2
+            if (tMs - s.startMs < half) return Pop(i, (tMs - (s.startMs - half)).toFloat() / (2 * half))
+        }
+        // Wipes: close into the cut, open out of it.
+        if (next != null && next.transitionIn.isCartoon && next.transitionIn != Transition.COMIC_POP) {
+            val half = template.lengthOf(next.transitionIn) / 2
+            val toEnd = s.endMs - tMs
+            if (toEnd < half) return Wipe(next.transitionIn, (toEnd.toFloat() / half * steps).toInt().coerceIn(0, steps))
+        }
+        if (i > 0 && s.transitionIn.isCartoon && s.transitionIn != Transition.COMIC_POP) {
+            val half = template.lengthOf(s.transitionIn) / 2
+            val since = tMs - s.startMs
+            if (since < half) return Wipe(s.transitionIn, (since.toFloat() / half * steps).toInt().coerceIn(0, steps))
+        }
+        return null
+    }
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap = when (val st = stateAt(presentationTimeUs / 1000)) {
+        is Wipe -> masks.getOrPut(st.type to st.step) { FrameArt.wipeMask(st.type, st.step.toFloat() / steps) }
+        is Pop -> bursts.getOrPut(st.cut % 6) { FrameArt.burst(st.cut) }
+        null -> empty
+    }
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+        val b = StaticOverlaySettings.Builder()
+        return when (val st = stateAt(presentationTimeUs / 1000)) {
+            is Wipe -> b.setScale(Timeline.OUTPUT_WIDTH.toFloat() / FrameArt.MASK_W, Timeline.OUTPUT_HEIGHT.toFloat() / FrameArt.MASK_H).build()
+            is Pop -> {
+                val p = st.progress.coerceIn(0f, 1f)
+                val scale = when {
+                    p < 0.25f -> p / 0.25f * 1.25f
+                    p < 0.4f -> 1.25f - (p - 0.25f) / 0.15f * 0.25f
+                    else -> 1f
+                }.coerceAtLeast(0.01f)
+                val alpha = if (p > 0.8f) (1f - p) / 0.2f else 1f
+                b.setScale(scale, scale).setRotationDegrees(if (st.cut % 2 == 0) -8f else 8f).setAlphaScale(alpha).build()
+            }
+            null -> b.setAlphaScale(0f).build()
+        }
     }
 }
 

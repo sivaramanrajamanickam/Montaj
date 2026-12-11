@@ -5,9 +5,10 @@ An Android app that turns the photos and videos on your phone into a 16:9 landsc
 ## Features
 
 - **Pick media** with the system photo picker, or use **Auto select** to grab a spread of your photos and videos from the last 7, 30 or 90 days.
-- **Styles (templates):** Cinematic, Fast Cuts, Flash Beat, Memories and Vlog. Each one sets pacing, transitions, zoom and text styles. Templates are JSON files in `app/src/main/assets/templates/`, so new ones can be added without code changes. The app also loads extra templates from its `files/templates/` folder.
+- **Styles (templates):** Cinematic, Fast Cuts, Flash Beat, Memories, Vlog and Cartoon Fun. Each one sets pacing, transitions, zoom and text styles. Templates are JSON files in `app/src/main/assets/templates/`, so new ones can be added without code changes. The app also loads extra templates from its `files/templates/` folder.
 - **Dynamic styles:** each style mixes several transitions and varies shot lengths in a rhythm, so no two cuts feel the same. **Remix** re-rolls the mix for a fresh edit in the same style.
-- **Transitions:** cut, fade, flash, zoom punch, whip pan, slide up, shake and spin. Pick one per cut by tapping the icon between clips, set them all at once, or tap **Auto transitions**.
+- **Frames:** rounded, polaroid, film strip, neon or comic frames around the video, or **Mix** to change the frame from clip to clip.
+- **Transitions:** cut, fade, flash, zoom punch, whip pan, slide up, shake, spin, plus cartoon ones: circle, heart and star wipes and comic "POW!" pops. Pick one per cut by tapping the icon between clips, set them all at once, or tap **Auto transitions**.
 - **Clip timing:** tap a clip to change how long it stays on screen, move it or remove it. You can also shuffle the clips.
 - **Music:** upload your own audio file, or search free Creative Commons music (via [Openverse](https://openverse.org)). Set the volume and the song's start point, and choose whether to keep the videos' own sound. The app shows the credit line when a track needs one.
 - **Timeline:** the whole video laid out like a pro editor, with a filmstrip of every clip, the transition on every cut, a text track and a music track. Drag to scrub, zoom buttons, tap anything to edit it.

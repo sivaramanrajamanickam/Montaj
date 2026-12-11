@@ -6,6 +6,21 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 
+/** Decorative frame around the video. MIX changes the frame from clip to clip. */
+enum class FrameStyle(val label: String) {
+    NONE("None"),
+    ROUNDED("Rounded"),
+    POLAROID("Polaroid"),
+    FILM("Film strip"),
+    NEON("Neon"),
+    COMIC("Comic"),
+    MIX("Mix");
+
+    companion object {
+        val drawable = listOf(ROUNDED, POLAROID, FILM, NEON, COMIC)
+    }
+}
+
 enum class Transition(val label: String, val defaultMs: Long) {
     CUT("Cut", 0),
     FADE_BLACK("Fade", 600),
@@ -14,9 +29,15 @@ enum class Transition(val label: String, val defaultMs: Long) {
     WHIP("Whip pan", 300),
     SLIDE_UP("Slide up", 350),
     SHAKE("Shake", 400),
-    SPIN("Spin", 450);
+    SPIN("Spin", 450),
+    IRIS("Circle wipe", 700),
+    HEART("Heart wipe", 800),
+    STAR("Star wipe", 800),
+    COMIC_POP("Comic pop", 700);
 
     val isColor: Boolean get() = this == FADE_BLACK || this == FLASH
+    /** Cartoon transitions are drawn as animated overlays (shape wipes and comic bursts). */
+    val isCartoon: Boolean get() = this == IRIS || this == HEART || this == STAR || this == COMIC_POP
     val isMotion: Boolean get() = this == ZOOM_PUNCH || this == WHIP || this == SLIDE_UP || this == SHAKE || this == SPIN
 }
 
@@ -54,6 +75,8 @@ data class Template(
     val zoomEnd: Float = 1.1f,
     /** Cinematic black bars (2.39:1 look inside the 16:9 frame). */
     val letterbox: Boolean = false,
+    /** Frame around the video for this style. */
+    val frameStyle: FrameStyle = FrameStyle.NONE,
     val accentColor: String = "#FFC24B",
     val titleStyle: CaptionStyle = CaptionStyle(sizePx = 96),
     val captionStyle: CaptionStyle = CaptionStyle(),
