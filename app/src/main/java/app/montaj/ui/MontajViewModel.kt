@@ -166,6 +166,13 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
     var hasApiKey by mutableStateOf(secure.apiKey() != null)
     var claudeModel by mutableStateOf(secure.model)
     var shareThumbnails by mutableStateOf(secure.shareThumbnails)
+    var customInstructions by mutableStateOf(secure.customInstructions)
+
+    fun saveCustomInstructions(text: String) {
+        customInstructions = text.take(2000)
+        secure.customInstructions = customInstructions
+        director = null // new chats use the new instructions
+    }
     val chat = mutableStateListOf<ChatItem>()
     var assistantBusy by mutableStateOf(false)
     /** Undo-stack size when Claude's last run started, so its changes can be undone in one go. */
@@ -215,7 +222,7 @@ class MontajViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (assistantBusy || text.isBlank()) return
-        val d = director ?: ClaudeDirector(key, claudeModel, buildAssistantTools()).also { director = it }
+        val d = director ?: ClaudeDirector(key, claudeModel, buildAssistantTools(), customInstructions).also { director = it }
         viewModelScope.launch {
             assistantBusy = true
             pushUndo("Claude's edit")

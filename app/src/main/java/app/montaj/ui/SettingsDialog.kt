@@ -62,6 +62,20 @@ fun SettingsDialog(vm: MontajViewModel, onDismiss: () -> Unit) {
                         }
                         Switch(checked = vm.shareThumbnails, onCheckedChange = vm::chooseShareThumbnails)
                     }
+                    var instructions by remember { mutableStateOf(vm.customInstructions) }
+                    Text("Instructions for Claude", style = MaterialTheme.typography.labelLarge)
+                    Text("Claude follows these in every edit, e.g. \"Keep videos under 60 seconds, prefer calm music, captions in yellow\".", color = Muted, style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = instructions,
+                        onValueChange = { instructions = it },
+                        placeholder = { Text("Your editing preferences…") },
+                        minLines = 3,
+                        maxLines = 6,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (instructions != vm.customInstructions) {
+                        Button(onClick = { vm.saveCustomInstructions(instructions) }) { Text("Save instructions") }
+                    }
                     OutlinedButton(onClick = vm::removeApiKey) { Text("Remove API key") }
                 }
                 HorizontalDivider()

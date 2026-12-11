@@ -46,6 +46,8 @@ class ClaudeDirector(
     private val apiKey: String,
     private val model: String,
     private val tools: List<EditorTool>,
+    /** The user's standing instructions from Settings, added to every request. */
+    private val customInstructions: String = "",
 ) {
     private val history = mutableListOf<BetaMessageParam>()
     private val client: AnthropicClient by lazy { AnthropicOkHttpClient.builder().apiKey(apiKey).build() }
@@ -163,7 +165,10 @@ class ClaudeDirector(
     private fun params(): MessageCreateParams = MessageCreateParams.builder()
         .model(model)
         .maxTokens(16000L)
-        .system(SYSTEM_PROMPT)
+        .system(
+            if (customInstructions.isBlank()) SYSTEM_PROMPT
+            else SYSTEM_PROMPT + "\n\nThe user's standing instructions for every edit (follow them unless their message says otherwise):\n" + customInstructions.trim()
+        )
         .outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.MEDIUM).build())
         // If a request is declined by one model, let the API retry it on a suitable fallback model.
         .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)

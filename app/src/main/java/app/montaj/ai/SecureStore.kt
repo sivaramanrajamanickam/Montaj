@@ -62,6 +62,11 @@ class SecureStore(context: Context) {
         get() = prefs.getBoolean("assistant_enabled", false)
         set(v) { prefs.edit().putBoolean("assistant_enabled", v).apply() }
 
+    /** Standing instructions the user gives Claude for every edit (style, taste, rules). */
+    var customInstructions: String
+        get() = prefs.getString("custom_instructions", "") ?: ""
+        set(v) { prefs.edit().putString("custom_instructions", v).apply() }
+
     /** Whether Claude may look at small previews of the picked photos and videos. */
     var shareThumbnails: Boolean
         get() = prefs.getBoolean("share_thumbs", true)
